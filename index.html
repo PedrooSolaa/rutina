@@ -398,7 +398,7 @@
         const P = {
             1: { n: "Cardio", e: "🤸‍♀️", d: "Comba y abdominales", x: [["Calentamiento", "3 min de movilidad"], ["Saltar la comba", "5 × 2 min · 1 min descanso"], ["Abdominales", "3 × 15"], ["Plancha", "3 × 30 s"], ["Estiramientos", "5 min"]] },
             2: { n: "Pilates", e: "🧘‍♀️", d: "Control, core y flexibilidad", x: [["The Hundred", "1 min"], ["Roll up", "10 repeticiones"], ["Puente de glúteos", "12 repeticiones"], ["Single leg stretch", "10 por lado"], ["Swimming", "3 × 30 s"], ["Estiramiento final", "5 min"]] },
-            3: { n: "Fuerza", e: "🏋️‍♀️", d: "Cuerpo completo", x: [["Sentadillas", "4 × 12"], ["Zancadas", "3 × 10 por pierna"], ["Puente de glúteos con peso", "3 × 12"], ["Flexiones en rodillas", "3 × 10"], ["Curl de bíceps", "3 × 12"], ["Plancha", "3 × 40 s"]] },
+            3: { n: "Fuerza", e: "🏋️‍♀️", d: "Cuerpo completo", x: [["Sentadillas", "4 × 12"], ["Zancadas", "3 × 10 por pierna"], ["Puente de glúteos con peso", "3 × 12"], ["Flexiones", "3 × 10"], ["Curl de bíceps", "3 × 12"], ["Plancha", "3 × 40 s"]] },
             4: null, 5: null
         };
         const A = P[1], B = P[2], C = P[3];
@@ -419,7 +419,7 @@
             "Sentadillas": "Pies a la anchura de los hombros|Lleva la cadera hacia atrás como para sentarte|Rodillas en la dirección de los pies y espalda recta|Sube empujando con los talones",
             "Zancadas": "Da un paso largo al frente|Baja hasta formar dos ángulos de 90° con las rodillas|La rodilla delantera sobre el tobillo|Empuja para volver y cambia de pierna",
             "Puente de glúteos con peso": "Igual que el puente normal|Apoya una mochila o mancuerna sobre la cadera|Sube apretando glúteos y baja con control",
-            "Flexiones en rodillas": "Manos algo más anchas que los hombros y rodillas apoyadas|Cuerpo recto de la cabeza a las rodillas|Baja el pecho al suelo con codos a 45°|Empuja para subir",
+            "Flexiones": "Manos algo más anchas que los hombros y apoyada en las puntas de los pies|Cuerpo recto de la cabeza a los talones, sin hundir la cadera|Baja el pecho cerca del suelo con codos a 45°|Empuja para subir",
             "Curl de bíceps": "De pie, con la espalda recta y los codos pegados al cuerpo, flexiona los brazos llevando las mancuernas hacia los hombros y bájalas lentamente de forma controlada.",
 
         };
@@ -463,7 +463,7 @@
         function sp() { if (!tmp.g) { $("er").textContent = "Elige una opción."; return } st.p = { g: tmp.g }; save(); cl(); render() }
         function fbo(key) { tmp = {}; ov.innerHTML = `<div class="sheet"><h2>¡Sesión completada! 🎉</h2><p class="sub">Cuéntame cómo ha ido para ajustar tus próximos entrenamientos.</p><label>¿Qué tal la intensidad?</label>${ch("d", ["Muy fácil", "Perfecta", "Dura", "Demasiado dura"])}<label>¿Cómo te sientes?</label>${ch("e", ["Con energía", "Normal", "Cansada"])}<label>¿Alguna molestia?</label>${ch("m", ["Ninguna", "Rodillas", "Espalda", "Hombros", "Otra"])}<p class="er" id="er"></p><button class="btn" onclick="sf('${key}')">Guardar</button><p style="text-align:center;margin:12px 0 0"><button class="lnk" onclick="cl()">Ahora no</button></p></div>`; ov.style.display = "flex" }
         function sf(key) { if (!(tmp.d && tmp.e && tmp.m)) { $("er").textContent = "Responde a las tres preguntas."; return } st.fb = st.fb || {}; st.fb[key] = { ...tmp }; save(); cl(); render() }
-        const AREA = { "Rodillas": ["Sentadillas", "Zancadas", "Saltar la comba", "Flexiones en rodillas"], "Espalda": ["Roll up", "Remo con mancuerna", "Swimming", "Abdominales"], "Hombros": ["Flexiones en rodillas", "Plancha", "Remo con mancuerna", "Swimming"] };
+        const AREA = { "Rodillas": ["Sentadillas", "Zancadas", "Saltar la comba"], "Espalda": ["Roll up", "Remo con mancuerna", "Swimming", "Abdominales"], "Hombros": ["Flexiones", "Plancha", "Remo con mancuerna", "Swimming"] };
         function adapt() { const f = Object.values(st.fb || {}).slice(-2), l = f[f.length - 1]; if (!l) return { f: 1, a: [] }; let m = 1; if (l.d == "Demasiado dura") m = .6; else if (l.d == "Dura" && l.e == "Cansada") m = .75; else if (f.length > 1 && f.every(x => x.d == "Muy fácil" && x.e != "Cansada")) m = 1.25; return { f: m, a: AREA[l.m] || [] } }
         const sc = (s, m) => s.replace(/\d+/, n => Math.max(1, Math.round(n * m)));
         function note(a) { let s = ""; if (a.f < 1) s += "Hoy bajamos un poco la carga según tu última sesión. "; if (a.f > 1) s += "¡Subimos un poco el reto! "; if (a.a.length) s += "Notaste molestias: los ejercicios con ⚠ van más suaves. Si el dolor continúa, consulta con un profesional."; return s ? '<div class="note">' + s + '</div>' : "" }
