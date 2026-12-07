@@ -71,6 +71,15 @@
             font-size: 14px
         }
 
+        .wnav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--mut)
+        }
+
         .week {
             display: flex;
             gap: 6px;
@@ -373,6 +382,11 @@
     <main>
         <h1>Mi rutina 💪</h1>
         <p class="sub" id="sub"></p>
+        <div class="wnav">
+            <button class="lnk" onclick="wk(-1)">‹ Anterior</button>
+            <span id="wl"></span>
+            <button class="lnk" onclick="wk(1)">Siguiente ›</button>
+        </div>
         <div class="week" id="week"></div>
         <div id="view"></div>
         <div class="stats">
@@ -416,13 +430,17 @@
         let st = {}; try { st = JSON.parse(localStorage.getItem("fit") || "{}") } catch (e) { }
         const save = () => { try { localStorage.setItem("fit", JSON.stringify(st)) } catch (e) { } };
         const k = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
-        const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-        const days = [1, 2, 3, 4, 5, 6, 0].map((w, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return { w, d } });
+        const now = new Date();
+        let off = 0;
+        const mk = o => { const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7) + o * 7); return [1, 2, 3, 4, 5, 6, 0].map((w, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return { w, d } }) };
+        let days = mk(0);
+        const wk = n => { off = Math.max(-8, Math.min(0, off + n)); days = mk(off); render() };
         let sel = now.getDay();
         const isDone = (w, d) => P[w] && (st[k(d)] || []).length >= P[w].x.length;
         function render() {
             const ad = adapt(); document.getElementById("sub").innerHTML = "Hoy es " + MN[now.getDay()] + ". <button class=\"lnk\" onclick=\"prof()\">Mi perfil</button>";
-            document.getElementById("week").innerHTML = days.map(({ w, d }) => `<div class="day${w == sel ? " sel" : ""}${isDone(w, d) ? " done" : ""}${w == now.getDay() ? " today" : ""}" onclick="sel=${w};render()">${DN[w]}<b>${d.getDate()}</b></div>`).join("");
+            document.getElementById("wl").textContent = off == 0 ? "Esta semana" : off == -1 ? "Semana pasada" : "Hace " + (-off) + " semanas";
+            document.getElementById("week").innerHTML = days.map(({ w, d }) => `<div class="day${w == sel ? " sel" : ""}${isDone(w, d) ? " done" : ""}${w == now.getDay() && off == 0 ? " today" : ""}" onclick="sel=${w};render()">${DN[w]}<b>${d.getDate()}</b></div>`).join("");
             const p = P[sel], o = days.find(x => x.w == sel).d, key = k(o), dn = st[key] || [];
             if (!p) { document.getElementById("view").innerHTML = '<div class="rest">😴<br><br>Día de descanso.<br>Tu cuerpo también necesita recuperarse.</div>' }
             else {
@@ -431,7 +449,7 @@
                     p.x.map((e, i) => `<div class="ex${dn.includes(i) ? " on" : ""}"><div class="ck" onclick="tg('${key}',${i})">${dn.includes(i) ? "✓" : ""}</div><div class="bd" onclick="op('${sel}-${i}')"><div class="nm">${e[0]}</div><div class="dt">${sc(e[1], ad.a.includes(e[0]) ? Math.min(ad.f, 1) * .6 : ad.f)}${ad.a.includes(e[0]) ? ' <span class="wn">⚠ más suave</span>' : ""}</div>${opn == sel + "-" + i ? tp(e[0]) : ""}</div><div class="chv">${opn == sel + "-" + i ? "▲" : "▼"}</div></div>`).join("") +
                     (pc == 100 ? '<div class="rest">🎉 ¡Entrenamiento completado!</div>' : "");
             }
-            document.getElementById("s1").textContent = days.filter(({ w, d }) => isDone(w, d)).length;
+            document.getElementById("s1").textContent = mk(0).filter(({ w, d }) => isDone(w, d)).length;
             let r = 0; for (let i = 0; i < 60; i++) { const d = new Date(now); d.setDate(now.getDate() - i); const w = d.getDay(); if (!P[w]) continue; if (isDone(w, d)) r++; else if (i > 0) break }
             document.getElementById("s2").textContent = r;
         }
